@@ -308,10 +308,13 @@ struct PopoverView: View {
                 Text(controller.currentMediaInfo)
                     .font(.system(.body, design: .monospaced))
                     .textSelection(.enabled)
-                    .padding()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(8)
                     .background(Color.gray.opacity(0.1))
                     .cornerRadius(8)
             }
+            
+            Spacer()
         }
     }
     
