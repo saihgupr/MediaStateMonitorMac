@@ -14,6 +14,7 @@ class StatusBarController: ObservableObject {
     private var lastPlayingState = false
     private var statusBarItem: NSStatusItem?
     private var popover: NSPopover?
+    private var eventMonitor: Any?
     private var mediaController = MediaController()
     private let commandFilePath: String
     private let statusFilePath: String
@@ -76,16 +77,33 @@ class StatusBarController: ObservableObject {
         print("Status bar button clicked!")
         if let popover = popover {
             if popover.isShown {
-                print("Closing popover")
-                popover.performClose(nil)
+                closePopover()
             } else {
-                print("Showing popover")
-                if let button = statusBarItem?.button {
-                    popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
-                }
+                showPopover()
             }
         } else {
             print("Popover is nil!")
+        }
+    }
+    
+    private func showPopover() {
+        guard let popover = popover, let button = statusBarItem?.button else { return }
+        print("Showing popover")
+        popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        
+        // Listen for mouse clicks outside the popover window to close it
+        eventMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
+            guard let self = self, let popover = self.popover, popover.isShown else { return }
+            self.closePopover()
+        }
+    }
+    
+    private func closePopover() {
+        print("Closing popover")
+        popover?.performClose(nil)
+        if let monitor = eventMonitor {
+            NSEvent.removeMonitor(monitor)
+            eventMonitor = nil
         }
     }
     
