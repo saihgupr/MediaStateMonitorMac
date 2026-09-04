@@ -1,6 +1,6 @@
 # MediaStateMonitor
 
-![MediaStateMonitor Screenshot](https://i.imgur.com/wr5PJA5.png)
+![MediaStateMonitor Screenshot](images/main_menu.png)
 
 Get real-time information about what music, video, or other media is currently playing across all applications, and automatically sync this data to Home Assistant as a binary sensor for seamless smart home automation.
 
@@ -50,7 +50,7 @@ Download the latest version from the [releases](https://github.com/saihgupr/Medi
 
 ## Usage
 
-![MediaStateMonitor Usage Screenshot](https://i.imgur.com/ICl6zVP.png)
+![MediaStateMonitor Usage Screenshot](images/settings_menu.png)
 
 Once running, MediaStateMonitor will automatically detect and display information about any media currently playing on your system. Click the status bar icon to see current media information or access settings.
 
