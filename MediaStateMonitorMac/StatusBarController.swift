@@ -337,14 +337,20 @@ struct PopoverView: View {
                     Text("Home Assistant URL:")
                         .font(.subheadline)
                     TextField("http://homeassistant.local:8123", text: $tempURL)
-                        .textFieldStyle(.roundedBorder)
+                        .textFieldStyle(PlainTextFieldStyle())
+                        .padding(8)
+                        .background(Color.gray.opacity(0.12))
+                        .cornerRadius(8)
                 }
                 
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Bearer Token:")
                         .font(.subheadline)
                     SecureField("Enter your HA token", text: $tempToken)
-                        .textFieldStyle(.roundedBorder)
+                        .textFieldStyle(PlainTextFieldStyle())
+                        .padding(8)
+                        .background(Color.gray.opacity(0.12))
+                        .cornerRadius(8)
                 }
                 
                 HStack {
