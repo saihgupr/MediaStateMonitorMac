@@ -26,8 +26,9 @@ WRAPPER_NAME=$(xcodebuild -project "$PROJECT" -scheme "$SCHEME" -destination "pl
 APP_PATH="$DERIVED_DATA_PATH/$WRAPPER_NAME"
 
 if [ -d "$APP_PATH" ]; then
-    echo "🛑 Closing any existing instances of $SCHEME..."
-    killall "$SCHEME" 2>/dev/null || true
+    echo "🛑 Closing any existing instances..."
+    killall "MediaStateMonitor" 2>/dev/null || true
+    killall "MediaStateMonitorMac" 2>/dev/null || true
     
     echo "⚡️ Launching $WRAPPER_NAME..."
     open "$APP_PATH"
