@@ -89,6 +89,22 @@ The CLI controls work with any media application that responds to macOS system m
 
 The app uses AppleScript to query the current media state through system APIs, allowing it to detect playback information from virtually any media application on macOS.
 
+## Contributing
+
+Contributions, bug reports, and feature requests are very welcome!
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add some amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+## Support & Feedback
+
+If you find MediaStateMonitor helpful:
+- ⭐ Star the repository on GitHub
+- 💬 Report bugs or suggest features in [Issues](https://github.com/saihgupr/MediaStateMonitorMac/issues)
+- ☕ [Support the project on Ko-fi](https://ko-fi.com/saihgupr)
+
 ## License
 
-This project is available for personal use.
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.

@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Community Discussions & Questions
+    url: https://github.com/saihgupr/MediaStateMonitorMac/issues/new?template=question.md
+    about: Ask questions about setup, configuration, or Home Assistant integration.
