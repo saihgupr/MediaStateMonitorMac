@@ -13,7 +13,8 @@ class StatusBarController: ObservableObject {
     private var commandTimer: Timer?
     private var lastPlayingState = false
     private var statusBarItem: NSStatusItem?
-    private var popover: NSPopover?
+    private var mainPopover: NSPopover?
+    private var settingsPopover: NSPopover?
     private var eventMonitor: Any?
     private var mediaController = MediaController()
     private let commandFilePath: String
@@ -55,7 +56,7 @@ class StatusBarController: ObservableObject {
             print("StatusBarController: Failed to create button")
         }
         
-        setupPopover()
+        setupPopovers()
         print("StatusBarController: Status bar setup complete")
     }
     
@@ -66,41 +67,58 @@ class StatusBarController: ObservableObject {
         }
     }
     
-    private func setupPopover() {
-        popover = NSPopover()
-        popover?.contentSize = NSSize(width: 400, height: 200)
-        popover?.behavior = .transient
-        popover?.contentViewController = NSHostingController(rootView: PopoverView(controller: self))
+    private func setupPopovers() {
+        mainPopover = NSPopover()
+        mainPopover?.behavior = .transient
+        mainPopover?.contentViewController = NSHostingController(rootView: MainMenuView(controller: self))
+        
+        settingsPopover = NSPopover()
+        settingsPopover?.behavior = .transient
+        settingsPopover?.contentViewController = NSHostingController(rootView: SettingsMenuView(controller: self))
     }
     
     @objc private func statusBarButtonClicked() {
         print("Status bar button clicked!")
-        if let popover = popover {
-            if popover.isShown {
-                closePopover()
-            } else {
-                showPopover()
-            }
+        if isAnyPopoverShown() {
+            closeAllPopovers()
         } else {
-            print("Popover is nil!")
+            showMainPopover()
         }
     }
     
-    private func showPopover() {
-        guard let popover = popover, let button = statusBarItem?.button else { return }
-        print("Showing popover")
-        popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
-        
-        // Listen for mouse clicks outside the popover window to close it
+    private func isAnyPopoverShown() -> Bool {
+        return (mainPopover?.isShown ?? false) || (settingsPopover?.isShown ?? false)
+    }
+    
+    func showMainPopover() {
+        guard let button = statusBarItem?.button else { return }
+        closeAllPopovers()
+        mainPopover?.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        startEventMonitor()
+    }
+    
+    func showSettingsPopover() {
+        guard let button = statusBarItem?.button else { return }
+        closeAllPopovers()
+        settingsPopover?.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        startEventMonitor()
+    }
+    
+    private func startEventMonitor() {
+        if eventMonitor != nil { return }
         eventMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
-            guard let self = self, let popover = self.popover, popover.isShown else { return }
-            self.closePopover()
+            guard let self = self, self.isAnyPopoverShown() else { return }
+            self.closeAllPopovers()
         }
     }
     
-    private func closePopover() {
-        print("Closing popover")
-        popover?.performClose(nil)
+    func closeAllPopovers() {
+        if mainPopover?.isShown == true {
+            mainPopover?.performClose(nil)
+        }
+        if settingsPopover?.isShown == true {
+            settingsPopover?.performClose(nil)
+        }
         if let monitor = eventMonitor {
             NSEvent.removeMonitor(monitor)
             eventMonitor = nil
@@ -257,25 +275,10 @@ class StatusBarController: ObservableObject {
     }
 }
 
-struct PopoverView: View {
+struct MainMenuView: View {
     @ObservedObject var controller: StatusBarController
-    @State private var showingSettings = false
-    @State private var tempURL = ""
-    @State private var tempToken = ""
     
     var body: some View {
-        VStack(spacing: 12) {
-            if showingSettings {
-                settingsView
-            } else {
-                mainView
-            }
-        }
-        .padding()
-        .frame(width: 400)
-    }
-    
-    private var mainView: some View {
         VStack(spacing: 12) {
             HStack {
                 Text("Media State Monitor")
@@ -283,9 +286,7 @@ struct PopoverView: View {
                 Spacer()
                 HStack(spacing: 12) {
                     Button("Settings") {
-                        tempURL = controller.homeAssistantURL
-                        tempToken = controller.bearerToken
-                        showingSettings = true
+                        controller.showSettingsPopover()
                     }
                     .buttonStyle(PlainButtonStyle())
                     .focusable(false)
@@ -314,9 +315,17 @@ struct PopoverView: View {
                     .cornerRadius(8)
             }
         }
+        .padding()
+        .frame(width: 400)
     }
+}
+
+struct SettingsMenuView: View {
+    @ObservedObject var controller: StatusBarController
+    @State private var tempURL = ""
+    @State private var tempToken = ""
     
-    private var settingsView: some View {
+    var body: some View {
         VStack(spacing: 12) {
             HStack {
                 Text("Settings")
@@ -324,7 +333,7 @@ struct PopoverView: View {
                 Spacer()
                 Button("Done") {
                     controller.updateSettings(url: tempURL, token: tempToken)
-                    showingSettings = false
+                    controller.showMainPopover()
                 }
                 .buttonStyle(PlainButtonStyle())
                 .focusable(false)
@@ -360,8 +369,13 @@ struct PopoverView: View {
                         }
                     Spacer()
                 }
-                
             }
+        }
+        .padding()
+        .frame(width: 400)
+        .onAppear {
+            tempURL = controller.homeAssistantURL
+            tempToken = controller.bearerToken
         }
     }
 }
