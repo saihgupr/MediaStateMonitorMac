@@ -1,6 +1,7 @@
 # Xcode
 #
 build/
+build_release/
 DerivedData/
 *.hmap
 *.ipa
