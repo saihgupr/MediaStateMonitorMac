@@ -272,7 +272,7 @@ struct PopoverView: View {
             }
         }
         .padding()
-        .frame(width: 400, height: 200)
+        .frame(width: 400)
     }
     
     private var mainView: some View {
@@ -313,8 +313,6 @@ struct PopoverView: View {
                     .background(Color.gray.opacity(0.1))
                     .cornerRadius(8)
             }
-            
-            Spacer()
         }
     }
     
